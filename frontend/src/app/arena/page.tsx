@@ -17,6 +17,8 @@ import { Emote, EmoteDock, EmoteLayer } from '@/components/arena/Emotes';
 import { FinishLineGame, FinishLineResults, FlEnd, FlState } from '@/components/arena/FinishLine';
 import RatingBanner, { MatchRating } from '@/components/arena/RatingBanner';
 import { getAccessToken, useAuth } from '@/lib/supabase';
+import { useFocusMode } from '@/lib/streak';
+import { rewardMatch } from '@/lib/rewards';
 
 interface RoomPlayer { playerId: string; name: string; signedIn?: boolean; connected: boolean; answered: number; finished: boolean; rematch: boolean }
 interface RoomSettings { subject: 'Verbal' | 'Math'; domain: string; difficulty: string; questionCount: number; timeLimit: number; includeBluebook: boolean; mode?: 'classic' | 'finish'; turns?: number }
@@ -59,7 +61,7 @@ function Lobby({ room, me, inviteLink, onLeave }: { room: Room; me: string; invi
     }
   };
   return (
-    <div className="min-h-dvh bg-[#f7f7f7] flex items-center justify-center p-4">
+    <div className="min-h-dvh app-page flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-[0_2px_16px_rgb(0_0_0/0.12)] w-full max-w-lg p-8">
         <h1 className="text-2xl font-bold mb-1">Room {room.code}</h1>
         <p className="text-[var(--bb-muted)] mb-6">
@@ -136,7 +138,7 @@ function Results({ end, room, me, questions, onReview, onRematch }: {
   );
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       {won && (
         <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
           <Confetti width={width} height={height} recycle={false} numberOfPieces={400} />
@@ -204,6 +206,27 @@ function Results({ end, room, me, questions, onReview, onRematch }: {
   );
 }
 
+// Băm ngắn danh sách câu của trận: làm id để không thưởng hai lần khi server gửi lại kết quả
+// (vd. tải lại trang sau trận). Không dùng mã phòng vì người tạo phòng lúc đầu chưa có mã trên URL.
+function matchId(prefix: string, ids: string[]) {
+  let h = 5381;
+  for (const ch of ids.join(',')) h = (h * 33 + ch.charCodeAt(0)) | 0;
+  return `${prefix}:${(h >>> 0).toString(36)}`;
+}
+
+// Trận vừa xong -> streak (số câu mình đã trả lời) + gem (thắng/hoà/thua; bỏ cuộc thì không có)
+function logMatch(e: MatchEnd | FlEnd, me: string) {
+  const outcome = e.winnerId === me ? 'win' : e.winnerId === null ? 'draw' : 'loss';
+  if ('mode' in e && e.mode === 'finish') {
+    const n = e.log.filter(x => (x.activeId === me && x.answer) || (x.steal?.playerId === me && x.steal.answer)).length;
+    rewardMatch(n, e.forfeitId === me ? null : outcome, matchId('fl', Object.keys(e.questions)));
+  } else {
+    const m = e as MatchEnd;
+    const mine = m.results.find(r => r.playerId === me);
+    rewardMatch(mine ? Object.values(mine.answers).filter(Boolean).length : 0, outcome, matchId('classic', m.review.map(k => k.id)));
+  }
+}
+
 function ArenaContent() {
   const params = useSearchParams();
   const router = useRouter();
@@ -233,6 +256,8 @@ function ArenaContent() {
   useEffect(() => { mutedRef.current = muted; }, [muted]);
 
   const code = params.get('room');
+  // Đang thi đấu: màn chúc mừng streak đợi tới khi xong trận
+  useFocusMode(room?.state === 'playing');
 
   useEffect(() => {
     if (!ready) return;
@@ -284,6 +309,7 @@ function ArenaContent() {
       setView('match');
     });
     socket.on('match:end', (e: MatchEnd | FlEnd) => {
+      logMatch(e, id);
       setRating((e as { rating?: MatchRating }).rating ?? null);
       if ('mode' in e && e.mode === 'finish') setFlEnd(e);
       else { setEnd(e as MatchEnd); setView(v => (v === 'review' ? v : 'results')); }
@@ -345,7 +371,7 @@ function ArenaContent() {
 
   if (error && !room) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#f7f7f7] p-4">
+      <div className="min-h-dvh flex items-center justify-center app-page p-4">
         <div className="bg-white rounded-2xl shadow-[0_2px_16px_rgb(0_0_0/0.12)] p-8 max-w-md text-center">
           <p className="font-semibold mb-6" role="alert">{error}</p>
           <Link href="/" className="bb-primary">Back to Home</Link>

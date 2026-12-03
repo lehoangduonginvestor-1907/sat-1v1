@@ -8,6 +8,8 @@ import TestShell from '@/components/bluebook/TestShell';
 import type { QuestionResult } from '@/components/bluebook/QuestionView';
 import { BankStats, fetchMeta, fetchQuestions, gradeAnswers, QuestionFilter } from '@/lib/api';
 import { getHistory, recordLessonPractice, recordResults, updateLesson, useHistory, useNickname } from '@/lib/storage';
+import { DAILY_MIN, useFocusMode } from '@/lib/streak';
+import { rewardAnswers, rewardLessonDone } from '@/lib/rewards';
 import type { Answers, GradeResult, Question, Subject } from '@/lib/types';
 import { SECTION_OF } from '@/lib/types';
 import { findLesson } from '@/lib/learn';
@@ -225,7 +227,7 @@ function Setup({ config, setConfig, stats, onStart, error, loading }: {
   const row = 'grid sm:grid-cols-[180px_1fr] gap-2 sm:gap-6 items-start py-4 border-b border-[#e3e3e3]';
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
           <Link href="/" className="flex items-center gap-1 font-semibold hover:underline"><ArrowLeft size={18} /> Home</Link>
@@ -408,6 +410,8 @@ function PracticeContent() {
   const [adaptive, setAdaptive] = useState<string | null>(null);
   const [adaptiveFlags, setAdaptiveFlags] = useState<{ rwHarder?: boolean; mathHarder?: boolean }>({});
   const [report, setReport] = useState<PracticeReport | null>(null);
+  // Đang làm bài: màn chúc mừng streak đợi tới trang kết quả
+  useFocusMode(phase === 'loading' || phase === 'session' || phase === 'transition' || phase === 'break');
 
   // Đo thời gian ở từng câu của module đang làm
   const timing = useRef<{ index: number | null; since: number; seconds: number[] }>({ index: null, since: 0, seconds: [] });
@@ -516,6 +520,9 @@ function PracticeContent() {
       const wrong = Object.entries(history).filter(([, h]) => !h.correct);
       const subject: Subject = wrong.length && wrong.every(([, h]) => h.section === 'Math') ? 'Math' : 'Verbal';
       launch({ ...c, subject });
+    } else if (preset === 'quick') {
+      // Vài câu chưa làm để giữ streak trong ngày
+      launch({ ...defaultConfig(presetSubject, 'custom'), count: DAILY_MIN, pool: 'unseen' });
     } else if (preset === 'full') {
       launch(defaultConfig('Verbal', 'full'));
     } else if (preset === 'module' || preset === 'section') {
@@ -539,7 +546,7 @@ function PracticeContent() {
     setCheckingIndex(index);
     try {
       const [result] = await gradeAnswers([{ id: q.id, answer: mod.answers[index] || '' }]);
-      recordResults([q], [result]);
+      rewardAnswers(recordResults([q], [result]));
       const results = [...mod.results];
       results[index] = result;
       updateModule(current, { results });
@@ -609,7 +616,7 @@ function PracticeContent() {
       return;
     }
     const results = m.questions.map((q, i) => graded.find(r => r.id === q.id) || m.results[i]);
-    recordResults(m.questions.filter((_, i) => !m.results[i]), results.filter((r, i) => r && !m.results[i]) as GradeResult[]);
+    rewardAnswers(recordResults(m.questions.filter((_, i) => !m.results[i]), results.filter((r, i) => r && !m.results[i]) as GradeResult[]));
     const done = modules.map((x, idx) => (idx === current ? { ...x, results, seconds } : x));
     setModules(done);
 
@@ -745,6 +752,7 @@ function PracticeContent() {
       const key = `${lesson.course.slug}/${lesson.lesson.slug}`;
       recordLessonPractice(key, results.filter(r => r?.correct).length, results.length);
       updateLesson(key, p => ({ ...p, done: true }));
+      rewardLessonDone(key);
     }
 
     finishSession(done, adaptive);

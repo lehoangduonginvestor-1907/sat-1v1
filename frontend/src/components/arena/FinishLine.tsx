@@ -402,7 +402,7 @@ export function FinishLineGame({ s, subject, offset, me, opp, send, onLeave }: {
   }
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7] flex flex-col">
+    <div className="min-h-dvh app-page flex flex-col">
       <Scoreboard s={s} me={me} opp={opp} secondsLeft={secondsLeft} />
       <PackageStrip s={s} secondsLeft={secondsLeft} />
       <main className="flex-1 px-4 py-6 pb-24">{body}</main>
@@ -474,7 +474,7 @@ export function FinishLineResults({ end, me, players, onRematch }: { end: FlEnd;
   };
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7] pb-24">
+    <div className="min-h-dvh app-page pb-24">
       {won && <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden"><Confetti width={width} height={height} recycle={false} numberOfPieces={400} /></div>}
       <header className="bg-white">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">

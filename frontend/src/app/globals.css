@@ -1199,3 +1199,151 @@ body {
   .emote-pop, .fl-delta { animation-duration: 0.01s; animation-delay: 3s; }
   .fl-steal { animation: none; }
 }
+
+/* ---------- Streak ---------- */
+
+@keyframes streak-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.streak-pop {
+  animation: streak-pop 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@keyframes streak-flicker {
+  0%, 100% { transform: rotate(-2deg) scaleY(1); }
+  50% { transform: rotate(2deg) scaleY(1.05); }
+}
+
+.streak-flicker {
+  transform-origin: 50% 90%;
+  animation: streak-flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes streak-roll {
+  from { opacity: 0; transform: translateY(40%); }
+  to { opacity: 1; transform: none; }
+}
+
+.streak-roll {
+  animation: streak-roll 0.45s 0.3s ease-out both;
+}
+
+@keyframes streak-fill {
+  0% { opacity: 0; transform: scale(0.2); }
+  70% { opacity: 1; transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.streak-fill {
+  animation: streak-fill 0.5s 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-pop, .streak-flicker, .streak-roll, .streak-fill { animation: none; }
+}
+
+/* ---------- Giao diện mua bằng gem ---------- */
+/* Trang ngoài phòng thi dùng .app-page; mỗi giao diện chỉ đặt biến. */
+
+:root,
+[data-theme="classic"] {
+  --page-bg: #f7f7f7;
+  --page-ink: #1e1e1e;
+  --page-muted: #505050;
+  --bb-blue: #324dc7;
+  --bb-blue-hover: #273da6;
+  --bb-blue-soft: #e8ecfb;
+}
+
+[data-theme="graph"] {
+  --page-bg: linear-gradient(#dfe8f3 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #dfe8f3 1px, transparent 1px) 0 0 / 24px 24px, #fbfdff;
+  --page-ink: #14263d;
+  --page-muted: #4b5d73;
+  --bb-blue: #1d4e89;
+  --bb-blue-hover: #163c6a;
+  --bb-blue-soft: #e3edf8;
+}
+
+[data-theme="lagoon"] {
+  --page-bg: radial-gradient(1100px 600px at 0% -10%, #b2ebf2 0%, transparent 60%), radial-gradient(900px 520px at 105% 5%, #bbdefb 0%, transparent 55%), radial-gradient(900px 600px at 50% 120%, #c8f0ec 0%, transparent 60%), #eef9fb;
+  --page-ink: #0d3a40;
+  --page-muted: #3f6468;
+  --bb-blue: #00838f;
+  --bb-blue-hover: #006b75;
+  --bb-blue-soft: #e0f4f6;
+}
+
+[data-theme="matcha"] {
+  --page-bg: radial-gradient(1000px 520px at 0% 0%, #dcedc8 0%, transparent 60%), radial-gradient(900px 560px at 100% 100%, #c8e6c9 0%, transparent 60%), #f3f8ee;
+  --page-ink: #1f3a1f;
+  --page-muted: #4a6249;
+  --bb-blue: #2e7d32;
+  --bb-blue-hover: #23652a;
+  --bb-blue-soft: #e5f2e6;
+}
+
+[data-theme="sakura"] {
+  --page-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23f48fb1' fill-opacity='0.35'%3E%3Cellipse cx='30' cy='40' rx='8' ry='4.5' transform='rotate(35 30 40)'/%3E%3Cellipse cx='118' cy='26' rx='6.5' ry='3.6' transform='rotate(-20 118 26)'/%3E%3Cellipse cx='82' cy='104' rx='9' ry='5' transform='rotate(60 82 104)'/%3E%3Cellipse cx='156' cy='128' rx='6' ry='3.4' transform='rotate(12 156 128)'/%3E%3Cellipse cx='22' cy='148' rx='5.5' ry='3' transform='rotate(-45 22 148)'/%3E%3C/g%3E%3Cg fill='%23f8bbd0' fill-opacity='0.5'%3E%3Cellipse cx='150' cy='70' rx='5' ry='2.8' transform='rotate(70 150 70)'/%3E%3Cellipse cx='60' cy='170' rx='6' ry='3.2' transform='rotate(-10 60 170)'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(170deg, #fff6f9 0%, #fde8ef 100%);
+  --page-ink: #4a1730;
+  --page-muted: #7a4a60;
+  --bb-blue: #c2185b;
+  --bb-blue-hover: #a3144c;
+  --bb-blue-soft: #fce4ec;
+}
+
+[data-theme="golden"] {
+  --page-bg: radial-gradient(900px 500px at 85% -5%, #ffe0a3 0%, transparent 60%), linear-gradient(165deg, #fff4e0 0%, #ffe6d8 50%, #fcd9e3 100%);
+  --page-ink: #4a2412;
+  --page-muted: #7a5140;
+  --bb-blue: #c2410c;
+  --bb-blue-hover: #a3370a;
+  --bb-blue-soft: #fdeee4;
+}
+
+[data-theme="midnight"] {
+  --page-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='14' cy='22' r='1.1' opacity='0.9'/%3E%3Ccircle cx='70' cy='60' r='0.7' opacity='0.6'/%3E%3Ccircle cx='120' cy='18' r='1.3' opacity='0.8'/%3E%3Ccircle cx='180' cy='74' r='0.8' opacity='0.5'/%3E%3Ccircle cx='200' cy='150' r='1.2' opacity='0.85'/%3E%3Ccircle cx='40' cy='120' r='0.9' opacity='0.55'/%3E%3Ccircle cx='96' cy='170' r='1.4' opacity='0.9'/%3E%3Ccircle cx='150' cy='200' r='0.7' opacity='0.5'/%3E%3Ccircle cx='12' cy='196' r='0.8' opacity='0.6'/%3E%3Ccircle cx='140' cy='110' r='0.6' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(900px 500px at 80% 0%, #3b2a7a 0%, transparent 60%), linear-gradient(165deg, #0b1026 0%, #17123d 55%, #261a55 100%);
+  --page-ink: #eceffd;
+  --page-muted: #aab2dc;
+  --bb-blue: #5b4ef0;
+  --bb-blue-hover: #4a3dd8;
+  --bb-blue-soft: #ecebff;
+}
+
+.app-page {
+  background: var(--page-bg);
+  background-attachment: fixed;
+  color: var(--page-ink);
+  --bb-muted: var(--page-muted);
+}
+
+/* Thẻ trắng, header, hộp thoại: luôn chữ tối trên nền trắng */
+.app-page header,
+.app-page .bg-white,
+.app-page .bb-modal {
+  color: var(--bb-ink);
+  --bb-muted: #505050;
+}
+
+/* Phòng thi Bluebook giữ nguyên màu gốc dù đang dùng giao diện nào */
+.bb-shell {
+  --bb-blue: #324dc7;
+  --bb-blue-hover: #273da6;
+  --bb-blue-soft: #e8ecfb;
+  --bb-muted: #505050;
+}
+
+@keyframes gem-toast {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.gem-toast {
+  animation: gem-toast 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gem-toast { animation: none; }
+}

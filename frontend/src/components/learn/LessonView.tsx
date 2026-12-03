@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookMarked, Check, CheckCircle2, Circle, Clock, Lightbulb, ListOrdered, TriangleAlert, X as XIcon } from 'lucide-react';
 import type { Block, BoxKind } from '@/lib/learnParse';
 import { allLessons, findLesson, lessonKey, LessonMeta } from '@/lib/learn';
-import { LessonProgress, updateLesson, useLearnProgress } from '@/lib/storage';
+import { LessonProgress, getLearnProgress, updateLesson, useLearnProgress } from '@/lib/storage';
+import { rewardLessonCheck } from '@/lib/rewards';
+import HeaderStats from '@/components/rewards/GemBadge';
 import { Inline } from './Inline';
 import QuickCheck from './QuickCheck';
 
@@ -128,18 +130,22 @@ export default function LessonView({ courseSlug, lessonSlug, blocks }: { courseS
   const doneCount = lessons.filter(l => progressAll?.[lessonKey(courseSlug, l.slug)]?.done).length;
 
   const onCheck = (n: number, correct: boolean) => {
-    // Chỉ ghi kết quả lần trả lời đầu tiên của mỗi câu hỏi nhanh
-    updateLesson(key, p => (p.checks && n in p.checks ? p : { ...p, checks: { ...(p.checks || {}), [n]: correct } }));
+    // Chỉ ghi kết quả lần trả lời đầu tiên của mỗi câu hỏi nhanh (và chỉ lần đó tính vào streak)
+    const checks = getLearnProgress()[key]?.checks;
+    if (checks && n in checks) return;
+    updateLesson(key, p => ({ ...p, checks: { ...(p.checks || {}), [n]: correct } }));
+    rewardLessonCheck(correct);
   };
   const setDone = (done: boolean) => updateLesson(key, p => ({ ...p, done }));
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
           <Link href="/learn" className="flex items-center gap-1 font-semibold hover:underline shrink-0"><ArrowLeft size={18} /> Learn</Link>
           <span className="text-lg font-bold truncate">{course.title}</span>
           <span className="ml-auto text-sm text-[var(--bb-muted)] shrink-0 hidden sm:block">{doneCount}/{lessons.length} complete</span>
+          <HeaderStats className="shrink-0" />
         </div>
         <div className="bb-dash" />
       </header>

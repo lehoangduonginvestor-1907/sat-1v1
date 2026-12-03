@@ -9,6 +9,7 @@ import ReportView from '@/components/report/ReportView';
 import Modal from '@/components/bluebook/Modal';
 import { useNickname } from '@/lib/storage';
 import { deleteReport, formatDate, formatDuration, pct, PracticeReport, reportStats, useReports } from '@/lib/report';
+import HeaderStats from '@/components/rewards/GemBadge';
 
 function SavedReport({ report }: { report: PracticeReport }) {
   const [reviewing, setReviewing] = useState<number | null>(null);
@@ -46,11 +47,12 @@ function ReportList({ reports }: { reports: PracticeReport[] }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState<PracticeReport | null>(null);
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
           <Link href="/" className="flex items-center gap-1 font-semibold hover:underline"><ArrowLeft size={18} /> Home</Link>
           <span className="text-xl font-bold">Practice Reports</span>
+          <HeaderStats className="ml-auto" />
         </div>
         <div className="bb-dash" />
       </header>
@@ -99,7 +101,7 @@ function ReportList({ reports }: { reports: PracticeReport[] }) {
 function ReportsContent() {
   const id = useSearchParams().get('id');
   const reports = useReports();
-  if (!reports) return <div className="min-h-dvh bg-[#f7f7f7]" />;
+  if (!reports) return <div className="min-h-dvh app-page" />;
   if (id) {
     const report = reports.find(r => r.id === id);
     if (report) return <SavedReport key={report.id} report={report} />;

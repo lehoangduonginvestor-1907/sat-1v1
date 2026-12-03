@@ -173,7 +173,7 @@ export default function ReportView({ report, back, onReview, actions }: Props) {
   const filters: [Filter, string, number][] = [['missed', 'Incorrect & Omitted', missedCount], ['correct', 'Correct', o.correct], ['all', 'All', o.total]];
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
           <Link href={back.href} className="flex items-center gap-1 font-semibold hover:underline"><ArrowLeft size={18} /> {back.label}</Link>

@@ -5,7 +5,7 @@ import type { GradeResult, Question } from './types';
 
 const listeners = new Set<() => void>();
 
-function subscribe(listener: () => void) {
+export function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener('storage', listener);
   return () => {
@@ -14,7 +14,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-function readRaw(key: string): string | null {
+export function readRaw(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
@@ -22,7 +22,7 @@ function readRaw(key: string): string | null {
   }
 }
 
-function write(key: string, value: string) {
+export function write(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -31,8 +31,13 @@ function write(key: string, value: string) {
   listeners.forEach(l => l());
 }
 
+// Báo các component đọc lại (vd. khi sang ngày mới mà dữ liệu không đổi)
+export function notifyStored() {
+  listeners.forEach(l => l());
+}
+
 // Đọc localStorage trong component: null khi đang render phía server / lúc hydrate
-function useStored<T>(read: () => T): T | null {
+export function useStored<T>(read: () => T): T | null {
   return useSyncExternalStore(subscribe, read, () => null);
 }
 
@@ -77,6 +82,7 @@ export interface Attempt {
   attempts: number;
   correct: boolean; // kết quả lần gần nhất
   everWrong: boolean;
+  everCorrect?: boolean; // từng làm đúng (để mỗi câu chỉ được thưởng gem một lần)
   lastAnswer: string;
   ts: number;
 }
@@ -101,13 +107,21 @@ export function getHistory(): History {
 
 export const useHistory = () => useStored(getHistory);
 
-export function recordResults(questions: Question[], results: GradeResult[]) {
+export interface RecordSummary {
+  answered: number; // số câu đã ghi (câu bỏ trống không tính)
+  newlyCorrect: string[]; // độ khó của các câu lần đầu làm đúng
+}
+
+export function recordResults(questions: Question[], results: GradeResult[]): RecordSummary {
   const history = { ...getHistory() };
+  const summary: RecordSummary = { answered: 0, newlyCorrect: [] };
   const byId = new Map(questions.map(q => [q.id, q]));
   for (const r of results) {
     const q = byId.get(r.id);
     if (!q || !r.answer) continue;
     const prev = history[r.id];
+    const wasCorrect = Boolean(prev?.correct || prev?.everCorrect);
+    if (r.correct && !wasCorrect) summary.newlyCorrect.push(q.difficulty);
     history[r.id] = {
       section: q.section,
       domain: q.domain,
@@ -116,11 +130,14 @@ export function recordResults(questions: Question[], results: GradeResult[]) {
       attempts: (prev?.attempts || 0) + 1,
       correct: r.correct,
       everWrong: Boolean(prev?.everWrong) || !r.correct,
+      everCorrect: wasCorrect || r.correct,
       lastAnswer: r.answer,
       ts: Date.now(),
     };
+    summary.answered++;
   }
   write(HISTORY_KEY, JSON.stringify(history));
+  return summary;
 }
 
 // ---- Tiến độ bài học (/learn) ----

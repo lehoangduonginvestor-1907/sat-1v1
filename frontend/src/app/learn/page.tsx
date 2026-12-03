@@ -6,16 +6,18 @@ import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import { allLessons, COURSES, lessonKey } from '@/lib/learn';
 import { useLearnProgress } from '@/lib/storage';
 import { StatusIcon } from '@/components/learn/LessonView';
+import HeaderStats from '@/components/rewards/GemBadge';
 
 export default function LearnPage() {
   const progress = useLearnProgress();
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
           <Link href="/" className="flex items-center gap-1 font-semibold hover:underline"><ArrowLeft size={18} /> Home</Link>
           <span className="text-xl font-bold">Learn</span>
+          <HeaderStats className="ml-auto" />
         </div>
         <div className="bb-dash" />
       </header>

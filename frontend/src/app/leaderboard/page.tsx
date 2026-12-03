@@ -6,6 +6,7 @@ import { ArrowLeft, Crown } from 'lucide-react';
 import { BACKEND_URL } from '@/lib/api';
 import { useAuth } from '@/lib/supabase';
 import AuthButton from '@/components/AuthButton';
+import HeaderStats from '@/components/rewards/GemBadge';
 
 interface Row { id: string; name: string; avatar_url: string | null; elo: number; games: number; wins: number; losses: number; draws: number }
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; enabled: boolean; players: Row[] };
@@ -27,14 +28,14 @@ export default function LeaderboardPage() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-1 font-semibold hover:underline"><ArrowLeft size={18} /> Home</Link>
             <span className="text-xl font-bold">Leaderboard</span>
           </div>
-          <AuthButton />
+          <div className="flex items-center gap-4"><HeaderStats /><AuthButton /></div>
         </div>
         <div className="bb-dash" />
       </header>

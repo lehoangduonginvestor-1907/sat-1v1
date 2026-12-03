@@ -11,9 +11,9 @@ export default function AuthButton() {
 
   const avatar = googleAvatar(session);
   return (
-    <div className="flex items-center gap-4 text-[15px]">
-      <Link href="/leaderboard" className="flex items-center gap-1.5 font-semibold hover:underline">
-        <Trophy size={16} /> Leaderboard
+    <div className="flex items-center gap-3 sm:gap-4 text-[15px]">
+      <Link href="/leaderboard" className="flex items-center gap-1.5 font-semibold hover:underline" aria-label="Leaderboard">
+        <Trophy size={16} /> <span className="hidden sm:inline">Leaderboard</span>
       </Link>
       {loading ? (
         <span className="w-24" />

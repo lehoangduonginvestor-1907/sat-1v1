@@ -7,6 +7,8 @@ import { Edit2, Swords, BookOpen, GraduationCap, Target, X } from 'lucide-react'
 import { setNickname as saveNickname, useHistory, useNickname, History } from '@/lib/storage';
 import { googleName, useAuth } from '@/lib/supabase';
 import AuthButton from '@/components/AuthButton';
+import HeaderStats from '@/components/rewards/GemBadge';
+import StreakBanner from '@/components/streak/StreakBanner';
 
 const DOMAINS: Record<string, string[]> = {
   Verbal: ['Craft and Structure', 'Information and Ideas', 'Standard English Conventions', 'Expression of Ideas'],
@@ -167,7 +169,7 @@ function HomeContent() {
 
   if (!nickname || editingName) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#f7f7f7] p-4">
+      <div className="min-h-dvh flex items-center justify-center app-page p-4">
         <div className="bg-white p-10 rounded-2xl shadow-[0_2px_16px_rgb(0_0_0/0.12)] w-full max-w-md text-center">
           <h1 className="text-3xl font-bold mb-2">SAT Arena</h1>
           <p className="text-[var(--bb-muted)] mb-8">Choose a nickname. Your opponents will see it.</p>
@@ -188,14 +190,15 @@ function HomeContent() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f7f7f7]">
+    <div className="min-h-dvh app-page">
       <header className="bg-white">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <span className="text-xl font-bold tracking-tight">SAT Arena</span>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 sm:gap-6">
+            <HeaderStats />
             <AuthButton />
             <button onClick={() => setEditingName(true)} className="flex items-center gap-2 text-[15px] font-semibold hover:underline" title="Change nickname">
-              {nickname} <Edit2 size={15} />
+              <span className="hidden sm:inline max-w-[140px] truncate">{nickname}</span> <Edit2 size={15} />
             </button>
           </div>
         </div>
@@ -207,6 +210,8 @@ function HomeContent() {
           <h1 className="text-[28px] font-bold mb-1">Welcome back, {nickname}</h1>
           <p className="text-[var(--bb-muted)]">Practice on official College Board questions in a Bluebook-style test window.</p>
         </section>
+
+        <StreakBanner />
 
         <section className="bg-white rounded-xl shadow-[0_2px_12px_rgb(0_0_0/0.1)] p-7">
           <div className="flex items-center gap-3 mb-2"><GraduationCap className="text-[var(--bb-blue)]" /><h2 className="text-xl font-bold">Learn</h2></div>
